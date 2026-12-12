@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Gudang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f4; --card:#ffffff; --ink:#18222d; --muted:#5d6b79; --line:#d3dae1;
+    --blue:#1f5fbf; --blue-soft:#e6eefb;
+    --red:#c2371f; --red-soft:#fbeae6;
+    --amber:#a96400; --amber-soft:#fcf1dc;
+    --ok:#1d7a46;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;font-size:16px;line-height:1.45}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 56px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  header img{height:44px;width:auto}
+  h1{font-size:22px;line-height:1.2;margin:0}
+  header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+  label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  select,input[type=text],input[type=number]{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  select:focus,input:focus,button:focus-visible,.type-opt:focus-within{outline:3px solid rgba(31,95,191,.35);outline-offset:1px}
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .type-opt{position:relative;border:2px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;background:#fff}
+  .type-opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .type-opt b{display:block;font-size:15px}
+  .type-opt span{font-size:13px;color:var(--muted)}
+  .type-opt.on.logistik{border-color:var(--red);background:var(--red-soft)}
+  .type-opt.on.gudang{border-color:var(--amber);background:var(--amber-soft)}
+  .items-head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px}
+  .items-head h2{font-size:16px;margin:0}
+  .item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+  .item.logistik{border-left-color:var(--red)}
+  .item.gudang{border-left-color:var(--amber)}
+  .item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .item-top strong{font-size:14px;color:var(--muted)}
+  .rm{background:none;border:none;color:var(--red);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px 0}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .row.one{grid-template-columns:1fr}
+  .photos{margin-top:14px}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .thumb{position:relative;width:78px;height:78px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+  .pick{display:inline-block;padding:10px 14px;border:1.5px dashed var(--blue);color:var(--blue);border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;background:var(--blue-soft)}
+  .pick input{display:none}
+  .add{width:100%;padding:13px;border:2px dashed var(--blue);color:var(--blue);background:transparent;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:18px}
+  .submit{width:100%;padding:15px;border:none;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+  .submit:disabled{opacity:.6;cursor:wait}
+  .err{background:var(--red-soft);color:var(--red);border:1px solid #efc3ba;border-radius:8px;padding:12px;margin-bottom:14px;font-size:14px;display:none}
+  .done{text-align:center;padding:36px 20px;display:none}
+  .done .tick{width:56px;height:56px;border-radius:50%;background:var(--ok);color:#fff;font-size:30px;line-height:56px;margin:0 auto 12px}
+  .done code{background:var(--bg);padding:4px 10px;border-radius:6px;font-weight:700}
+  .done button{margin-top:18px;padding:12px 22px;border-radius:8px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:700;cursor:pointer}
+  .hint{font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="" onerror="this.style.display='none'">
+    <div>
+      <h1>Laporan Gudang</h1>
+      <p>Barang rusak, kurang kirim, atau kelebihan kirim</p>
+    </div>
+  </header>
+
+  <div id="formArea">
+    <div class="card">
+      <label class="f" for="outlet">Nama outlet</label>
+      <select id="outlet"><option value="">Pilih outlet</option></select>
+    </div>
+
+    <div class="card">
+      <label class="f">Jenis masalah</label>
+      <div class="types">
+        <label class="type-opt logistik" id="optLogistik" tabindex="-1">
+          <input type="radio" name="jenis" value="Logistik">
+          <b>Masalah Logistik</b><span>Barang rusak</span>
+        </label>
+        <label class="type-opt gudang" id="optGudang">
+          <input type="radio" name="jenis" value="Gudang">
+          <b>Masalah Gudang</b><span>Barang minus atau plus</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="items-head"><h2>Daftar SKU</h2><span class="hint" id="count"></span></div>
+    <div id="items"></div>
+    <button type="button" class="add" id="addBtn">+ Tambah SKU</button>
+
+    <div class="err" id="err"></div>
+    <button type="button" class="submit" id="submitBtn">Kirim laporan</button>
+  </div>
+
+  <div class="card done" id="done">
+    <div class="tick">✓</div>
+    <h2 style="margin:0 0 6px">Laporan terkirim</h2>
+    <p style="margin:0 0 4px;color:var(--muted)">Nomor laporan</p>
+    <code id="doneId"></code>
+    <br><button type="button" id="newBtn">Buat laporan baru</button>
+  </div>
+</div>
+
+<script>
+// ====== GANTI dengan URL Web App dari Google Apps Script ======
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtsZjiXK_zF_YKuVuVFl3lEA8tcR4N_Zj_hCG-y8uaPR7xMubLMYZQsXFXtC36JwgXsA/exec";
+// ==============================================================
+
+const MAX_SIDE = 1280, QUALITY = 0.7;
+const outletEl = document.getElementById('outlet');
+const itemsEl = document.getElementById('items');
+const errEl = document.getElementById('err');
+let jenis = '';
+let items = []; // {el, photos:[{name,data,url}]}
+
+for (let n = 6001; n <= 6030; n++) {
+  outletEl.insertAdjacentHTML('beforeend', `<option value="${n}">${n}</option>`);
+}
+
+document.querySelectorAll('input[name=jenis]').forEach(r => r.addEventListener('change', () => {
+  jenis = r.value;
+  document.getElementById('optLogistik').classList.toggle('on', jenis === 'Logistik');
+  document.getElementById('optGudang').classList.toggle('on', jenis === 'Gudang');
+  items.forEach(refreshItemMode);
+}));
+
+function refreshItemMode(it) {
+  it.el.classList.toggle('logistik', jenis === 'Logistik');
+  it.el.classList.toggle('gudang', jenis === 'Gudang');
+  const tipeWrap = it.el.querySelector('.tipe-wrap');
+  tipeWrap.style.display = jenis === 'Gudang' ? '' : 'none';
+  it.el.querySelector('.row').classList.toggle('one', jenis !== 'Gudang');
+  it.el.querySelector('.photo-label').textContent =
+    jenis === 'Gudang' ? 'Foto bukti barang minus/plus' :
+    jenis === 'Logistik' ? 'Foto barang rusak' : 'Foto bukti';
+  it.el.querySelector('.qty-label').textContent =
+    jenis === 'Logistik' ? 'Jumlah barang rusak' : 'Jumlah selisih';
+}
+
+function addItem() {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.innerHTML = `
+    <div class="item-top"><strong class="ttl"></strong><button type="button" class="rm">Hapus</button></div>
+    <label class="f">Nomor SKU</label>
+    <input type="text" class="sku" inputmode="text" autocomplete="off" placeholder="Masukkan nomor SKU">
+    <div class="row">
+      <div class="tipe-wrap">
+        <label class="f">Selisih</label>
+        <select class="tipe"><option value="">Pilih</option><option value="Minus">Minus (kurang)</option><option value="Plus">Plus (lebih)</option></select>
+      </div>
+      <div>
+        <label class="f qty-label">Jumlah</label>
+        <input type="number" class="qty" min="1" inputmode="numeric" placeholder="0">
+      </div>
+    </div>
+    <div class="photos">
+      <label class="f photo-label">Foto bukti</label>
+      <label class="pick">📷 Ambil / pilih foto<input type="file" class="file" accept="image/*" multiple></label>
+      <div class="thumbs"></div>
+    </div>`;
+  const it = { el, photos: [] };
+  items.push(it);
+  itemsEl.appendChild(el);
+
+  el.querySelector('.rm').onclick = () => {
+    if (items.length === 1) return showErr('Minimal harus ada 1 SKU.');
+    items = items.filter(x => x !== it);
+    el.remove(); renumber();
+  };
+  el.querySelector('.file').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const f of files) {
+      try {
+        const data = await compress(f);
+        it.photos.push({ name: f.name, data, url: 'data:image/jpeg;base64,' + data });
+      } catch (_) { showErr('Foto "' + f.name + '" tidak bisa dibaca.'); }
+    }
+    drawThumbs(it);
+  };
+  refreshItemMode(it); renumber();
+  return it;
+}
+
+function drawThumbs(it) {
+  const box = it.el.querySelector('.thumbs'); box.innerHTML = '';
+  it.photos.forEach((p, i) => {
+    const t = document.createElement('div'); t.className = 'thumb';
+    t.innerHTML = `<img src="${p.url}" alt="Foto ${i + 1}"><button type="button" aria-label="Hapus foto">×</button>`;
+    t.querySelector('button').onclick = () => { it.photos.splice(i, 1); drawThumbs(it); };
+    box.appendChild(t);
+  });
+}
+
+function renumber() {
+  items.forEach((it, i) => it.el.querySelector('.ttl').textContent = 'SKU ' + (i + 1));
+  document.getElementById('count').textContent = items.length + ' SKU';
+}
+
+function compress(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width: w, height: h } = img;
+      const s = Math.min(1, MAX_SIDE / Math.max(w, h));
+      w = Math.round(w * s); h = Math.round(h * s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', QUALITY).split(',')[1]);
+    };
+    img.onerror = reject; img.src = url;
+  });
+}
+
+function showErr(m) { errEl.textContent = m; errEl.style.display = 'block'; errEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function clearErr() { errEl.style.display = 'none'; }
+
+function validate() {
+  if (!outletEl.value) return 'Pilih nama outlet.';
+  if (!jenis) return 'Pilih jenis masalah: logistik atau gudang.';
+  for (let i = 0; i < items.length; i++) {
+    const el = items[i].el, n = 'SKU ' + (i + 1) + ': ';
+    if (!el.querySelector('.sku').value.trim()) return n + 'isi nomor SKU.';
+    if (jenis === 'Gudang' && !el.querySelector('.tipe').value) return n + 'pilih minus atau plus.';
+    const q = Number(el.querySelector('.qty').value);
+    if (!q || q < 1) return n + 'isi jumlah.';
+    if (!items[i].photos.length) return n + 'lampirkan minimal 1 foto.';
+  }
+  return '';
+}
+
+document.getElementById('addBtn').onclick = () => { const it = addItem(); it.el.querySelector('.sku').focus(); };
+
+const submitBtn = document.getElementById('submitBtn');
+submitBtn.onclick = async () => {
+  clearErr();
+  const v = validate(); if (v) return showErr(v);
+  if (SCRIPT_URL.startsWith('PASTE')) return showErr('URL Google Apps Script belum diisi di index.html.');
+
+  const id = 'LG-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const payload = {
+    id, outlet: outletEl.value, jenis: jenis === 'Logistik' ? 'Logistik (barang rusak)' : 'Gudang (minus/plus)',
+    items: items.map(it => ({
+      sku: it.el.querySelector('.sku').value.trim(),
+      tipe: jenis === 'Logistik' ? 'Rusak' : it.el.querySelector('.tipe').value,
+      jumlah: Number(it.el.querySelector('.qty').value),
+      photos: it.photos.map(p => ({ name: p.name, data: p.data }))
+    }))
+  };
+
+  submitBtn.disabled = true; submitBtn.textContent = 'Mengirim… mohon tunggu';
+  try {
+    await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    document.getElementById('formArea').style.display = 'none';
+    document.getElementById('doneId').textContent = id;
+    document.getElementById('done').style.display = 'block';
+    window.scrollTo({ top: 0 });
+  } catch (e) {
+    showErr('Gagal mengirim. Periksa koneksi internet lalu coba lagi.');
+  } finally {
+    submitBtn.disabled = false; submitBtn.textContent = 'Kirim laporan';
+  }
+};
+
+document.getElementById('newBtn').onclick = () => {
+  items = []; itemsEl.innerHTML = ''; addItem();
+  outletEl.value = ''; jenis = '';
+  document.querySelectorAll('input[name=jenis]').forEach(r => r.checked = false);
+  document.getElementById('optLogistik').classList.remove('on');
+  document.getElementById('optGudang').classList.remove('on');
+  items.forEach(refreshItemMode);
+  document.getElementById('done').style.display = 'none';
+  document.getElementById('formArea').style.display = 'block';
+};
+
+addItem();
+</script>
+</body>
+</html>
